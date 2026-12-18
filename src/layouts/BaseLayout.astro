@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Backend Developer (.NET) & Linux Infrastructure Enthusiast — Łukasz Kucikowicz portfolio.'
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-zinc-950 text-zinc-50 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur">
+      <nav class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="font-mono text-sm font-medium text-zinc-100 hover:text-emerald-400 transition-colors">
+          lukasz.kucikowicz
+        </a>
+
+        <div class="hidden sm:flex items-center gap-6 text-sm text-zinc-400">
+          <a href="/#projects" class="hover:text-zinc-100 transition-colors">Projects</a>
+          <a href="/#experience" class="hover:text-zinc-100 transition-colors">Experience</a>
+          <a href="/#stack" class="hover:text-zinc-100 transition-colors">Stack</a>
+          <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Open to Junior .NET / IT Admin</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-zinc-800/80 py-8 mt-16">
+      <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+        <span>© {new Date().getFullYear()} Łukasz Kucikowicz</span>
+        <div class="flex items-center gap-5">
+          <a href="https://github.com/lukasz1231" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">
+            GitHub ↗
+          </a>
+          <a href="https://www.linkedin.com/in/%C5%82ukasz-kucikowicz-458b18443/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">
+            LinkedIn ↗
+          </a>
+          <a href="mailto:lkucikowicz@gmail.com" class="hover:text-zinc-300 transition-colors">
+            Email
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
