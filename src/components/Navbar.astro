@@ -1,0 +1,168 @@
+---
+import LangSwitch from './LangSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { siteConfig } from '../data/site';
+import { getHomeUrl, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const t = useTranslations(locale);
+const homeUrl = getHomeUrl(locale);
+
+const navItems = [
+  { href: `${homeUrl}#projects`, label: t.nav.projects },
+  { href: `${homeUrl}#skills`, label: t.nav.skills },
+  { href: `${homeUrl}#experience`, label: t.nav.experience },
+  { href: `${homeUrl}#contact`, label: t.nav.contact },
+];
+---
+
+<header class="navbar-blur sticky top-0 z-50">
+  <div class="container-site flex h-16 items-center justify-between gap-4">
+    <a
+      href={homeUrl}
+      class="font-mono text-sm font-medium tracking-tight text-text hover:text-accent no-underline"
+    >
+      {siteConfig.brandMark}
+    </a>
+
+    <nav
+      aria-label={t.a11y.primaryNav}
+      class="hidden md:flex items-center gap-6"
+    >
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="text-sm font-medium text-text-muted hover:text-text no-underline"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <LangSwitch locale={locale} alternateHref={alternateHref} />
+      <ThemeToggle locale={locale} />
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        data-open-label={t.a11y.toggleMenu}
+        data-close-label={t.a11y.closeMenu}
+        aria-label={t.a11y.toggleMenu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted hover:border-text-muted hover:bg-surface-hover hover:text-text md:hidden cursor-pointer"
+      >
+        <svg
+          id="mobile-menu-icon-open"
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16"></path>
+          <path d="M4 12h16"></path>
+          <path d="M4 17h16"></path>
+        </svg>
+        <svg
+          id="mobile-menu-icon-close"
+          class="hidden h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label={t.a11y.primaryNav}
+    hidden
+    class="border-t border-border bg-bg md:hidden"
+  >
+    <div class="container-site flex flex-col py-3">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          class="border-b border-border/60 py-3 text-sm font-medium text-text-muted last:border-b-0 hover:text-text no-underline"
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById(
+    'mobile-menu-toggle',
+  ) as HTMLButtonElement | null;
+  const menuPanel = document.getElementById('mobile-menu');
+  const openIcon = document.getElementById('mobile-menu-icon-open');
+  const closeIcon = document.getElementById('mobile-menu-icon-close');
+
+  if (toggleBtn && menuPanel && openIcon && closeIcon) {
+    const openLabel =
+      toggleBtn.dataset.openLabel ?? 'Open navigation menu';
+    const closeLabel =
+      toggleBtn.dataset.closeLabel ?? 'Close navigation menu';
+
+    const setMenuOpen = (isOpen: boolean, restoreFocus = false): void => {
+      menuPanel.hidden = !isOpen;
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isOpen ? closeLabel : openLabel);
+      openIcon.classList.toggle('hidden', isOpen);
+      closeIcon.classList.toggle('hidden', !isOpen);
+
+      if (!isOpen && restoreFocus) {
+        toggleBtn.focus();
+      }
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const currentlyOpen =
+        toggleBtn.getAttribute('aria-expanded') === 'true';
+      setMenuOpen(!currentlyOpen);
+    });
+
+    menuPanel
+      .querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]')
+      .forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (
+        event.key === 'Escape' &&
+        toggleBtn.getAttribute('aria-expanded') === 'true'
+      ) {
+        setMenuOpen(false, true);
+      }
+    });
+
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    desktopQuery.addEventListener('change', (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMenuOpen(false);
+      }
+    });
+  }
+</script>

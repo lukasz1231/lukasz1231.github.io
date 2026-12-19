@@ -1,163 +1,57 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import TechBadge from '../components/TechBadge.astro';
-import { projects } from '../data/projects';
+import Hero from '../components/Hero.astro';
+import FactsStrip from '../components/FactsStrip.astro';
+import CaseStudyCard from '../components/CaseStudyCard.astro';
+import OtherProjects from '../components/OtherProjects.astro';
+import Skills from '../components/Skills.astro';
+import Timeline from '../components/Timeline.astro';
+import Contact from '../components/Contact.astro';
+import { getHomeUrl, useTranslations, type Locale } from '../i18n/ui';
 
-const stackGroups = [
-  {
-    title: 'Backend & Data',
-    items: ['C#', '.NET 6 / 10', 'ASP.NET Core', 'Entity Framework Core', 'PostgreSQL', 'SQLite', 'Hangfire', 'REST APIs']
-  },
-  {
-    title: 'Cloud, Identity & AI',
-    items: ['Microsoft Entra ID', 'Microsoft Graph API', 'Azure Functions', 'Bot Framework', 'Azure AI Foundry', 'OAuth 2.0 / JWT / RBAC']
-  },
-  {
-    title: 'Infrastructure & Ops',
-    items: ['Linux (Debian / Ubuntu)', 'Docker & Compose', 'Nginx', 'Git & GitHub Actions', 'Bash', 'TCP/IP / DNS / SSH']
-  }
-];
+const locale: Locale = 'pl';
+const t = useTranslations(locale);
+
+const caseStudies = (
+  await getCollection(
+    'projects',
+    ({ data }) => data.locale === locale && data.featured,
+  )
+).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Łukasz Kucikowicz — Backend Developer (.NET) & Infrastructure">
-  <!-- HERO -->
-  <section class="py-12 md:py-20 border-b border-zinc-800/80">
-    <p class="font-mono text-xs tracking-wider uppercase text-emerald-400 mb-4">
-      B.Sc. Computer Science Student • Białystok / Warsaw / Remote
-    </p>
+<BaseLayout
+  title={t.meta.siteTitle}
+  description={t.meta.siteDescription}
+  locale={locale}
+  alternateHref={getHomeUrl('en')}
+>
+  <Hero locale={locale} />
+  <FactsStrip locale={locale} />
 
-    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-zinc-50 max-w-3xl mb-6">
-      Backend Developer (.NET) &amp; Linux Infrastructure Enthusiast.
-    </h1>
+  <section
+    id="projects"
+    class="scroll-mt-20 border-t border-border py-16 md:py-20"
+  >
+    <div class="container-site">
+      <p class="section-eyebrow">{t.projects.eyebrow}</p>
+      <h2 class="section-title mt-2">{t.projects.heading}</h2>
+      <p class="mt-3 max-w-[65ch] text-sm text-text-muted md:text-base">
+        {t.projects.subheading}
+      </p>
 
-    <p class="text-base text-zinc-400 leading-relaxed max-w-2xl mb-8">
-      I design and deploy backend systems in C# / ASP.NET Core, relational databases, and containerized environments on Linux.
-      Experience includes shipping a production e-commerce platform and building AI integrations in the Microsoft 365 ecosystem.
-    </p>
-
-    <div class="flex flex-wrap items-center gap-4">
-      <a
-        href="#projects"
-        class="bg-zinc-50 text-zinc-950 font-medium text-sm px-5 py-2.5 rounded-md hover:bg-zinc-200 transition-colors"
-      >
-        View Projects ↓
-      </a>
-      <a
-        href="#contact"
-        class="border border-zinc-700 text-zinc-200 font-medium text-sm px-5 py-2.5 rounded-md hover:border-zinc-500 transition-colors"
-      >
-        Contact Me
-      </a>
-      <a
-        href="https://github.com/lukasz1231"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-mono text-xs text-zinc-400 hover:text-zinc-100 px-2 transition-colors"
-      >
-        GitHub ↗
-      </a>
-      <a
-        href="https://www.linkedin.com/in/%C5%82ukasz-kucikowicz-458b18443/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-mono text-xs text-zinc-400 hover:text-zinc-100 px-2 transition-colors"
-      >
-        LinkedIn ↗
-      </a>
-    </div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="projects" class="py-16 border-b border-zinc-800/80 scroll-mt-16">
-    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-2">Selected Projects</h2>
-    <p class="text-sm text-zinc-400 mb-8">Architecture case studies and production implementations.</p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {projects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
-    </div>
-  </section>
-
-  <!-- EXPERIENCE -->
-  <section id="experience" class="py-16 border-b border-zinc-800/80 scroll-mt-16">
-    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-8">Experience &amp; Education</h2>
-
-
-
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-6">
-        <div class="font-mono text-xs text-zinc-500 pt-1">COMMERCIAL</div>
-        <div class="md:col-span-3">
-          <h3 class="text-lg font-semibold text-zinc-100">Backend Developer — LightCandle.pl</h3>
-          <p class="text-sm text-zinc-400 mt-1 leading-relaxed">
-            Designed and deployed the production REST API in .NET 10 and PostgreSQL. Integrated PayU payments and Apaczka shipment tracking with Hangfire background jobs, containerized via Docker and served behind Nginx.
-          </p>
-        </div>
+      <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {caseStudies.map((entry) => (
+          <CaseStudyCard entry={entry} locale={locale} />
+        ))}
       </div>
 
-    <div class="space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-6">
-        <div class="font-mono text-xs text-zinc-500 pt-1">INTERNSHIP</div>
-        <div class="md:col-span-3">
-          <h3 class="text-lg font-semibold text-zinc-100">Backend / AI Integration Intern — Elastic Cloud Solutions (Workai)</h3>
-          <p class="text-sm text-zinc-400 mt-1 leading-relaxed">
-            Built an internal Microsoft Teams bot using .NET, Bot Framework, and Adaptive Cards. Implemented Microsoft Entra ID user sync via Azure Functions, Graph API integration, RBAC authorization, and intent classification powered by GPT-4o mini.
-          </p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-6">
-        <div class="font-mono text-xs text-zinc-500 pt-1">2023 – PRESENT</div>
-        <div class="md:col-span-3">
-          <h3 class="text-lg font-semibold text-zinc-100">B.Sc. in Computer Science — Bialystok University of Technology</h3>
-          <p class="text-sm text-zinc-400 mt-1 leading-relaxed">
-            7th semester engineering student focusing on backend engineering, relational databases, and system/network administration.
-          </p>
-        </div>
-      </div>
+      <OtherProjects locale={locale} />
     </div>
   </section>
 
-  <!-- STACK -->
-  <section id="stack" class="py-16 border-b border-zinc-800/80 scroll-mt-16">
-    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-8">Technical Stack</h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {stackGroups.map((group) => (
-        <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-lg p-5">
-          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400 mb-4">{group.title}</h3>
-          <div class="flex flex-wrap gap-2">
-            {group.items.map((item) => (
-              <TechBadge label={item} />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- CONTACT (wersja podstawowa — w następnym kroku dorzucimy formularz Web3Forms) -->
-  <section id="contact" class="py-16 scroll-mt-16">
-    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-3">Contact</h2>
-    <p class="text-sm text-zinc-400 max-w-xl mb-6">
-      I'm open to Junior .NET Backend Developer or Junior Linux / Cloud Administrator roles (Białystok, Warsaw, or remote).
-    </p>
-    <div class="flex flex-wrap items-center gap-4">
-      <a
-        href="mailto:lkucikowicz@gmail.com"
-        class="font-mono text-sm bg-zinc-900 border border-zinc-700 hover:border-emerald-500 text-zinc-100 px-4 py-2.5 rounded-md transition-colors"
-      >
-        lkucikowicz@gmail.com
-      </a>
-      <a
-        href="https://www.linkedin.com/in/%C5%82ukasz-kucikowicz-458b18443/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-mono text-xs text-zinc-400 hover:text-zinc-100 transition-colors"
-      >
-        Message on LinkedIn ↗
-      </a>
-    </div>
-  </section>
+  <Skills locale={locale} />
+  <Timeline locale={locale} />
+  <Contact locale={locale} />
 </BaseLayout>

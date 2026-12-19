@@ -1,0 +1,56 @@
+---
+import { getAlternateLocale, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const t = useTranslations(locale);
+const altLocale = getAlternateLocale(locale);
+---
+
+<div
+  class="inline-flex h-9 items-center rounded-[6px] border border-border bg-surface p-0.5 font-mono text-xs"
+  role="group"
+  aria-label={t.a11y.switchLanguage}
+>
+  {locale === 'pl' ? (
+    <span
+      aria-current="true"
+      class="inline-flex h-full items-center rounded-[4px] bg-surface-hover px-2 font-medium text-text"
+    >
+      PL
+    </span>
+  ) : (
+    <a
+      href={alternateHref}
+      hreflang="pl"
+      lang="pl"
+      aria-label={altLocale === 'pl' ? t.a11y.switchLanguage : undefined}
+      class="inline-flex h-full items-center rounded-[4px] px-2 text-text-muted hover:text-text no-underline"
+    >
+      PL
+    </a>
+  )}
+
+  {locale === 'en' ? (
+    <span
+      aria-current="true"
+      class="inline-flex h-full items-center rounded-[4px] bg-surface-hover px-2 font-medium text-text"
+    >
+      EN
+    </span>
+  ) : (
+    <a
+      href={alternateHref}
+      hreflang="en"
+      lang="en"
+      aria-label={altLocale === 'en' ? t.a11y.switchLanguage : undefined}
+      class="inline-flex h-full items-center rounded-[4px] px-2 text-text-muted hover:text-text no-underline"
+    >
+      EN
+    </a>
+  )}
+</div>

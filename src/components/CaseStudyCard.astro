@@ -1,0 +1,100 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCaseStudyUrl, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  locale: Locale;
+}
+
+const { entry, locale } = Astro.props;
+const t = useTranslations(locale);
+const href = getCaseStudyUrl(locale, entry.data.routeSlug);
+
+const statusDotClass =
+  entry.data.statusKind === 'production'
+    ? 'bg-status'
+    : entry.data.statusKind === 'in-progress'
+      ? 'bg-accent'
+      : 'bg-text-muted';
+---
+
+<article class="group relative card-surface card-interactive flex h-full flex-col justify-between p-6">
+  <div>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-text-muted">
+      <span class="inline-flex items-center gap-2">
+        <span
+          class:list={['h-1.5 w-1.5 shrink-0 rounded-full', statusDotClass]}
+          aria-hidden="true"
+        ></span>
+        <span>{entry.data.status}</span>
+      </span>
+      <span class="tabular-nums">{entry.data.period}</span>
+    </div>
+
+    <h3 class="text-xl font-semibold tracking-tight text-text">
+      <a
+        href={href}
+        class="no-underline group-hover:text-accent after:absolute after:inset-0 after:rounded-[12px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-accent focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-bg"
+      >
+        {entry.data.title}
+      </a>
+    </h3>
+
+    <p class="mt-3 text-sm leading-relaxed text-text-muted">
+      {entry.data.summary}
+    </p>
+
+    <p class="mt-4 text-sm text-text">
+      <span class="mr-2 font-mono text-xs uppercase tracking-wider text-text-muted">
+        {t.projects.roleLabel}:
+      </span>
+      {entry.data.role}
+    </p>
+
+    <ul class="mt-5 flex flex-wrap gap-1.5" aria-label={t.caseStudy.metaStack}>
+      {entry.data.stack.map((tech) => (
+        <li class="tech-tag">{tech}</li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
+    <span class="inline-flex items-center gap-1.5 font-medium text-accent group-hover:opacity-85">
+      <span>{t.projects.readCaseStudy}</span>
+      <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+    </span>
+
+    <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-text-muted">
+      {entry.data.liveUrl && (
+        <a
+          href={entry.data.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="relative z-10 inline-flex items-center gap-1 hover:text-text no-underline"
+        >
+          <span>{t.projects.liveSite}</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">{t.a11y.externalLinkHint}</span>
+        </a>
+      )}
+
+      {entry.data.githubUrl ? (
+        <a
+          href={entry.data.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="relative z-10 inline-flex items-center gap-1 hover:text-text no-underline"
+        >
+          <span>GitHub</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">{t.a11y.externalLinkHint}</span>
+        </a>
+      ) : (
+        <span class="text-[11px] text-text-muted">
+          {t.projects.privateLabels[entry.data.codeVisibility]}
+        </span>
+      )}
+    </div>
+  </div>
+</article>

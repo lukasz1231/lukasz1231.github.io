@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getHomeUrl, useTranslations, type Locale } from '../i18n/ui';
+
+const locale: Locale = 'pl';
+const t = useTranslations(locale);
+const plHome = getHomeUrl('pl');
+const enHome = getHomeUrl('en');
+---
+
+<BaseLayout
+  title={t.notFound.title}
+  description={t.notFound.description}
+  locale={locale}
+  alternateHref={enHome}
+  hideHreflang={true}
+>
+  <section class="py-24 md:py-32">
+    <div class="container-site">
+      <div class="card-surface max-w-xl p-8 md:p-10">
+        <p class="font-mono text-xs uppercase tracking-wider text-accent">
+          {t.notFound.code}
+        </p>
+        <h1 class="section-title mt-3">{t.notFound.heading}</h1>
+        <p class="mt-3 text-sm leading-relaxed text-text-muted md:text-base">
+          {t.notFound.description}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={plHome} class="btn-primary">
+            <span aria-hidden="true">←</span>
+            <span>{t.notFound.backHome}</span>
+          </a>
+          <a href={enHome} class="btn-secondary">
+            <span>English homepage</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

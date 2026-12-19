@@ -1,0 +1,222 @@
+---
+import type { GetStaticPaths } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../../../components/diagrams/ArchitectureDiagram.astro';
+import {
+  getCaseStudyUrl,
+  getHomeUrl,
+  useTranslations,
+  type Locale,
+} from '../../../i18n/ui';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  alternateHref: string;
+  nextEntry: CollectionEntry<'projects'> | null;
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const allProjects = await getCollection('projects');
+  const enProjects = allProjects
+    .filter((item) => item.data.locale === 'en')
+    .sort((a, b) => a.data.order - b.data.order);
+
+  return enProjects.map((entry, index) => {
+    const plMatch = allProjects.find(
+      (item) =>
+        item.data.locale === 'pl' &&
+        item.data.translationKey === entry.data.translationKey,
+    );
+
+    const alternateHref = plMatch
+      ? getCaseStudyUrl('pl', plMatch.data.routeSlug)
+      : getHomeUrl('pl');
+
+    const nextEntry =
+      enProjects.length > 1
+        ? (enProjects[(index + 1) % enProjects.length] ?? null)
+        : null;
+
+    return {
+      params: { slug: entry.data.routeSlug },
+      props: {
+        entry,
+        alternateHref,
+        nextEntry,
+      },
+    };
+  });
+};
+
+const { entry, alternateHref, nextEntry } = Astro.props;
+const locale: Locale = 'en';
+const t = useTranslations(locale);
+const homeUrl = getHomeUrl(locale);
+const { Content } = await render(entry);
+
+const statusDotClass =
+  entry.data.statusKind === 'production'
+    ? 'bg-status'
+    : entry.data.statusKind === 'in-progress'
+      ? 'bg-accent'
+      : 'bg-text-muted';
+---
+
+<BaseLayout
+  title={`${entry.data.title} - ${t.meta.caseStudyTitleSuffix}`}
+  description={entry.data.seoDescription}
+  locale={locale}
+  alternateHref={alternateHref}
+  ogType="article"
+>
+  <article class="py-12 md:py-16">
+    <div class="container-site">
+      <a
+        href={homeUrl}
+        class="inline-flex items-center gap-2 font-mono text-xs text-text-muted hover:text-text no-underline"
+      >
+        <span aria-hidden="true">←</span>
+        <span>{t.caseStudy.backToHome}</span>
+      </a>
+
+      <header class="mt-8 border-b border-border pb-8">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-text-muted">
+          <span
+            class:list={['h-1.5 w-1.5 rounded-full', statusDotClass]}
+            aria-hidden="true"
+          ></span>
+          <span>{entry.data.status}</span>
+        </div>
+
+        <h1 class="section-title max-w-3xl text-3xl sm:text-4xl">
+          {entry.data.title}
+        </h1>
+
+        <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-text-muted md:text-lg">
+          {entry.data.summary}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          {entry.data.liveUrl && (
+            <a
+              href={entry.data.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary"
+            >
+              <span>{t.projects.liveSite}</span>
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">{t.a11y.externalLinkHint}</span>
+            </a>
+          )}
+
+          {entry.data.githubUrl ? (
+            <a
+              href={entry.data.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary"
+            >
+              <span>{t.projects.githubRepo}</span>
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">{t.a11y.externalLinkHint}</span>
+            </a>
+          ) : (
+            <span class="inline-flex items-center rounded-[6px] border border-dashed border-border bg-surface px-3.5 py-2 font-mono text-xs text-text-muted">
+              {t.projects.privateLabels[entry.data.codeVisibility]}
+            </span>
+          )}
+        </div>
+
+        <dl class="card-surface mt-8 grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4 md:p-6">
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {t.caseStudy.metaRole}
+            </dt>
+            <dd class="mt-1.5 text-sm font-medium text-text">
+              {entry.data.role}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {t.caseStudy.metaPeriod}
+            </dt>
+            <dd class="mt-1.5 font-mono text-sm tabular-nums text-text">
+              {entry.data.period}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {t.caseStudy.metaStatus}
+            </dt>
+            <dd class="mt-1.5 text-sm font-medium text-text">
+              {entry.data.status}
+            </dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-text-muted">
+              {t.caseStudy.metaStack}
+            </dt>
+            <dd class="mt-2">
+              <ul class="flex flex-wrap gap-1.5">
+                {entry.data.stack.map((tech) => (
+                  <li class="tech-tag">{tech}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </header>
+
+      <section class="mt-10" aria-labelledby="architecture-heading">
+        <p class="section-eyebrow">{t.caseStudy.diagramEyebrow}</p>
+        <h2
+          id="architecture-heading"
+          class="mt-2 text-xl font-semibold tracking-tight text-text"
+        >
+          {t.caseStudy.diagramTitle}
+        </h2>
+        <div class="mt-4">
+          <ArchitectureDiagram
+            diagram={entry.data.diagram}
+            locale={locale}
+            caption={entry.data.diagramCaption}
+          />
+        </div>
+      </section>
+
+      <div class="case-prose mt-12">
+        <Content />
+      </div>
+
+      <nav
+        aria-label={t.caseStudy.nextProject}
+        class="mt-16 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <a href={`${homeUrl}#projects`} class="btn-secondary">
+          <span aria-hidden="true">←</span>
+          <span>{t.caseStudy.allProjects}</span>
+        </a>
+
+        {nextEntry && (
+          <a
+            href={getCaseStudyUrl(locale, nextEntry.data.routeSlug)}
+            class="card-surface card-interactive inline-flex items-center justify-between gap-4 px-5 py-3 no-underline sm:text-right"
+          >
+            <div>
+              <span class="block font-mono text-[11px] uppercase tracking-wider text-text-muted">
+                {t.caseStudy.nextProject}
+              </span>
+              <span class="mt-0.5 block text-sm font-medium text-text">
+                {nextEntry.data.title}
+              </span>
+            </div>
+            <span class="font-mono text-accent" aria-hidden="true">→</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

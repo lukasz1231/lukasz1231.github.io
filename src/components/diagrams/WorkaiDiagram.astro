@@ -1,0 +1,172 @@
+---
+import type { Locale } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const labels =
+  locale === 'pl'
+    ? {
+        title: 'Schemat architektury chatbota Workai dla Microsoft Teams',
+        desc: 'Użytkownik komunikuje się przez Microsoft Teams z Microsoft Bot Framework, który integruje się z Microsoft Entra ID (Azure AD), usługami AI oraz logiką rejestracji czasu pracy.',
+        teamsSub: 'interfejs użytkownika',
+        edgeBot: 'HTTPS / Bot',
+        botSub1: 'C# / .NET',
+        botSub2: 'orkiestracja rozmowy',
+        entraEdge: 'tożsamość',
+        entraSub: 'Azure AD · logowanie',
+        aiTitle: 'Usługi AI',
+        aiSub: 'interpretacja zapytań',
+        timeTitle: 'Czas pracy',
+        timeSub: 'rejestracja i zadania',
+        timeEdge: 'workflow',
+      }
+    : {
+        title: 'Workai Microsoft Teams chatbot architecture diagram',
+        desc: 'Users interact through Microsoft Teams with Microsoft Bot Framework, which integrates with Microsoft Entra ID (Azure AD), AI services, and time-tracking workflow logic.',
+        teamsSub: 'user interface',
+        edgeBot: 'HTTPS / Bot',
+        botSub1: 'C# / .NET',
+        botSub2: 'conversation flow',
+        entraEdge: 'identity',
+        entraSub: 'Azure AD · auth',
+        aiTitle: 'AI Services',
+        aiSub: 'query understanding',
+        timeTitle: 'Time Tracking',
+        timeSub: 'logging & tasks',
+        timeEdge: 'workflow',
+      };
+---
+
+<svg
+  class="arch-svg min-w-[620px]"
+  viewBox="0 0 880 264"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="wk-diagram-title wk-diagram-desc"
+>
+  <title id="wk-diagram-title">{labels.title}</title>
+  <desc id="wk-diagram-desc">{labels.desc}</desc>
+
+  <defs>
+    <marker
+      id="wk-arrow"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker
+      id="wk-arrow-accent"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="264" rx="8" fill="var(--bg)" />
+
+  <!-- Microsoft Teams -->
+  <rect x="24" y="92" width="176" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="112" y="127" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="13" font-weight="500">
+    Microsoft Teams
+  </text>
+  <text x="112" y="147" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.teamsSub}
+  </text>
+
+  <!-- Teams <-> Bot Framework -->
+  <line
+    x1="202"
+    y1="132"
+    x2="290"
+    y2="132"
+    stroke="var(--accent)"
+    stroke-width="1.5"
+    marker-start="url(#wk-arrow-accent)"
+    marker-end="url(#wk-arrow-accent)"
+  />
+  <text x="246" y="120" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">
+    {labels.edgeBot}
+  </text>
+
+  <!-- Microsoft Bot Framework -->
+  <rect x="292" y="76" width="236" height="112" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+  <text x="410" y="116" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12.5" font-weight="500">
+    Microsoft Bot Framework
+  </text>
+  <text x="410" y="138" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11">
+    {labels.botSub1}
+  </text>
+  <text x="410" y="158" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.botSub2}
+  </text>
+
+  <!-- Połączenia do modułów -->
+  <line
+    x1="530"
+    y1="132"
+    x2="568"
+    y2="132"
+    stroke="var(--text-muted)"
+    stroke-width="1.35"
+    marker-start="url(#wk-arrow)"
+  />
+  <line x1="568" y1="54" x2="568" y2="210" stroke="var(--text-muted)" stroke-width="1.35" />
+  <circle cx="568" cy="132" r="3" fill="var(--accent)" />
+
+  <line x1="568" y1="54" x2="634" y2="54" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wk-arrow)" />
+  <text x="601" y="45" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    {labels.entraEdge}
+  </text>
+
+  <line x1="568" y1="132" x2="634" y2="132" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wk-arrow)" />
+  <text x="601" y="123" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    API
+  </text>
+
+  <line x1="568" y1="210" x2="634" y2="210" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wk-arrow)" />
+  <text x="601" y="201" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    {labels.timeEdge}
+  </text>
+
+  <!-- Microsoft Entra ID -->
+  <rect x="636" y="24" width="220" height="60" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="746" y="50" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12.5" font-weight="500">
+    Microsoft Entra ID
+  </text>
+  <text x="746" y="68" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.entraSub}
+  </text>
+
+  <!-- Usługi AI -->
+  <rect x="636" y="102" width="220" height="60" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="746" y="128" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12.5" font-weight="500">
+    {labels.aiTitle}
+  </text>
+  <text x="746" y="146" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.aiSub}
+  </text>
+
+  <!-- Zarządzanie czasem -->
+  <rect x="636" y="180" width="220" height="60" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="746" y="206" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12.5" font-weight="500">
+    {labels.timeTitle}
+  </text>
+  <text x="746" y="224" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.timeSub}
+  </text>
+</svg>

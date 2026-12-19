@@ -1,0 +1,73 @@
+---
+import { siteConfig } from '../data/site';
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+{siteConfig.otherProjects.length > 0 && (
+  <div class="mt-14 pt-12 border-t border-border">
+    <p class="section-eyebrow">{t.projects.otherEyebrow}</p>
+    <h3 class="mt-2 text-xl font-semibold tracking-tight text-text">
+      {t.projects.otherHeading}
+    </h3>
+    <p class="mt-2 max-w-[65ch] text-sm text-text-muted">
+      {t.projects.otherSubheading}
+    </p>
+
+    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {siteConfig.otherProjects.map((project) => (
+        <article class="card-surface flex h-full flex-col justify-between p-5">
+          <div>
+            <h4 class="text-base font-semibold tracking-tight text-text">
+              {project.title[locale]}
+            </h4>
+            <p class="mt-2 text-sm leading-relaxed text-text-muted">
+              {project.description[locale]}
+            </p>
+            <ul class="mt-4 flex flex-wrap gap-1.5">
+              {project.tags.slice(0, 4).map((tag) => (
+                <li class="tech-tag">{tag}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-4 border-t border-border pt-3.5 font-mono text-xs text-text-muted">
+            {project.githubUrl ? (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 hover:text-text no-underline"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">↗</span>
+                <span class="sr-only">{t.a11y.externalLinkHint}</span>
+              </a>
+            ) : (
+              <span>{t.projects.noPublicRepo}</span>
+            )}
+
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-accent hover:opacity-85 no-underline"
+              >
+                <span>Live</span>
+                <span aria-hidden="true">↗</span>
+                <span class="sr-only">{t.a11y.externalLinkHint}</span>
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+)}

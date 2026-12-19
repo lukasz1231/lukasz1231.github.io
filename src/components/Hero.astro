@@ -1,0 +1,90 @@
+---
+import { siteConfig } from '../data/site';
+import { getHomeUrl, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const homeUrl = getHomeUrl(locale);
+const cvPath = siteConfig.cvPaths[locale];
+---
+
+<section class="pt-14 pb-12 md:pt-24 md:pb-16">
+  <div class="container-site">
+    <div class="mb-6 inline-flex flex-wrap items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 font-mono text-xs text-text-muted">
+      <span
+        class="h-2 w-2 shrink-0 rounded-full bg-status"
+        aria-hidden="true"
+      ></span>
+      <span>{t.hero.availabilityBadge}</span>
+      <span class="text-border" aria-hidden="true">·</span>
+      <span class="text-text">{t.hero.availabilityLocation}</span>
+    </div>
+
+    <h1 class="hero-title max-w-4xl">
+      <span class="block">{siteConfig.name}</span>
+      <span class="mt-2 block text-[0.68em] font-semibold tracking-[-0.02em] text-accent">
+        {siteConfig.role}
+      </span>
+    </h1>
+
+    <p class="mt-6 max-w-[65ch] text-base leading-relaxed text-text-muted md:text-lg">
+      {t.hero.lead}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a href={`${homeUrl}#projects`} class="btn-primary">
+        <span>{t.hero.ctaProjects}</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+
+      {siteConfig.cvAvailable ? (
+        <a href={cvPath} download class="btn-secondary">
+          <span>{t.hero.ctaCvDownload}</span>
+          <span class="font-mono text-xs" aria-hidden="true">PDF</span>
+        </a>
+      ) : (
+        <a
+          href={`${homeUrl}#contact`}
+          class="btn-secondary"
+          aria-disabled="true"
+          title={t.hero.ctaCvUnavailableHint}
+        >
+          <span>{t.hero.ctaCvUnavailable}</span>
+        </a>
+      )}
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-text-muted">
+      <a
+        href={siteConfig.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 hover:text-text no-underline"
+      >
+        <span>github.com/lukasz1231</span>
+        <span aria-hidden="true">↗</span>
+        <span class="sr-only">{t.a11y.externalLinkHint}</span>
+      </a>
+      <a
+        href={siteConfig.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 hover:text-text no-underline"
+      >
+        <span>LinkedIn</span>
+        <span aria-hidden="true">↗</span>
+        <span class="sr-only">{t.a11y.externalLinkHint}</span>
+      </a>
+      <a
+        href={`mailto:${siteConfig.email}`}
+        class="hover:text-text no-underline"
+      >
+        {siteConfig.email}
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,46 @@
+---
+import LangSwitch from './LangSwitch.astro';
+import { siteConfig } from '../data/site';
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const t = useTranslations(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border py-8">
+  <div class="container-site flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-text-muted">
+      <span class="tabular-nums text-text">© {year} {siteConfig.name}</span>
+      <span class="text-border" aria-hidden="true">·</span>
+      <span>{t.footer.builtWith}</span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <a
+        href={siteConfig.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono text-xs text-text-muted hover:text-text no-underline"
+      >
+        GitHub
+        <span class="sr-only">{t.a11y.externalLinkHint}</span>
+      </a>
+      <a
+        href={siteConfig.linkedinUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono text-xs text-text-muted hover:text-text no-underline"
+      >
+        LinkedIn
+        <span class="sr-only">{t.a11y.externalLinkHint}</span>
+      </a>
+      <LangSwitch locale={locale} alternateHref={alternateHref} />
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,180 @@
+---
+import type { Locale } from '../../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const labels =
+  locale === 'pl'
+    ? {
+        title: 'Schemat architektury aplikacji do degustacji wina',
+        desc: 'Klient webowy komunikuje się przez REST/JSON z ASP.NET Core Web API, które wykorzystuje ASP.NET Core Identity z 2FA (Authenticator), EF Core z bazą relacyjną, powiadomienia e-mail i katalog wwwroot.',
+        clientTitle: 'Klient Web',
+        clientSub: 'przeglądarka',
+        apiSub2: 'praca inżynierska',
+        identitySub: '2FA (Authenticator)',
+        dbTitle: 'Baza relacyjna',
+        dbSub: 'Entity Framework Core',
+        emailSub: 'powiadomienia e-mail',
+        wwwrootSub: 'pliki i multimedia',
+      }
+    : {
+        title: 'Wine-tasting web application architecture diagram',
+        desc: 'Web client communicates over REST/JSON with ASP.NET Core Web API, backed by ASP.NET Core Identity with 2FA (Authenticator), EF Core with a relational database, email notifications, and wwwroot media storage.',
+        clientTitle: 'Web Client',
+        clientSub: 'browser UI',
+        apiSub2: 'B.Sc. thesis (in progress)',
+        identitySub: '2FA (Authenticator)',
+        dbTitle: 'Relational DB',
+        dbSub: 'Entity Framework Core',
+        emailSub: 'email notifications',
+        wwwrootSub: 'files & media',
+      };
+---
+
+<svg
+  class="arch-svg min-w-[620px]"
+  viewBox="0 0 880 304"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="wt-diagram-title wt-diagram-desc"
+>
+  <title id="wt-diagram-title">{labels.title}</title>
+  <desc id="wt-diagram-desc">{labels.desc}</desc>
+
+  <defs>
+    <marker
+      id="wt-arrow"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker
+      id="wt-arrow-accent"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="304" rx="8" fill="var(--bg)" />
+
+  <!-- Klient Web -->
+  <rect x="24" y="112" width="164" height="80" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="106" y="147" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="13" font-weight="500">
+    {labels.clientTitle}
+  </text>
+  <text x="106" y="167" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.clientSub}
+  </text>
+
+  <!-- Client <-> API -->
+  <line
+    x1="190"
+    y1="152"
+    x2="276"
+    y2="152"
+    stroke="var(--accent)"
+    stroke-width="1.5"
+    marker-start="url(#wt-arrow-accent)"
+    marker-end="url(#wt-arrow-accent)"
+  />
+  <text x="233" y="140" text-anchor="middle" fill="var(--accent)" font-family="var(--font-mono)" font-size="10">
+    REST / JSON
+  </text>
+
+  <!-- ASP.NET Core Web API -->
+  <rect x="278" y="96" width="234" height="112" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+  <text x="395" y="136" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12.5" font-weight="500">
+    ASP.NET Core Web API
+  </text>
+  <text x="395" y="158" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="11">
+    C# · backend
+  </text>
+  <text x="395" y="178" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    {labels.apiSub2}
+  </text>
+
+  <!-- Rozgałęzienie -->
+  <line
+    x1="514"
+    y1="152"
+    x2="556"
+    y2="152"
+    stroke="var(--text-muted)"
+    stroke-width="1.35"
+    marker-start="url(#wt-arrow)"
+  />
+  <line x1="556" y1="47" x2="556" y2="257" stroke="var(--text-muted)" stroke-width="1.35" />
+  <circle cx="556" cy="152" r="3" fill="var(--accent)" />
+
+  <line x1="556" y1="47" x2="632" y2="47" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wt-arrow)" />
+  <text x="594" y="39" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    Auth
+  </text>
+
+  <line x1="556" y1="117" x2="632" y2="117" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wt-arrow)" />
+  <text x="594" y="109" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    EF Core
+  </text>
+
+  <line x1="556" y1="187" x2="632" y2="187" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wt-arrow)" />
+  <text x="594" y="179" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    e-mail
+  </text>
+
+  <line x1="556" y1="257" x2="632" y2="257" stroke="var(--text-muted)" stroke-width="1.35" marker-end="url(#wt-arrow)" />
+  <text x="594" y="249" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10">
+    storage
+  </text>
+
+  <!-- ASP.NET Core Identity -->
+  <rect x="634" y="20" width="222" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="745" y="43" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12" font-weight="500">
+    ASP.NET Core Identity
+  </text>
+  <text x="745" y="61" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.identitySub}
+  </text>
+
+  <!-- Baza relacyjna -->
+  <rect x="634" y="90" width="222" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="745" y="113" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12" font-weight="500">
+    {labels.dbTitle}
+  </text>
+  <text x="745" y="131" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.dbSub}
+  </text>
+
+  <!-- Powiadomienia e-mail -->
+  <rect x="634" y="160" width="222" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="745" y="183" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12" font-weight="500">
+    SMTP
+  </text>
+  <text x="745" y="201" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.emailSub}
+  </text>
+
+  <!-- wwwroot -->
+  <rect x="634" y="230" width="222" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.25" />
+  <text x="745" y="253" text-anchor="middle" fill="var(--text)" font-family="var(--font-mono)" font-size="12" font-weight="500">
+    wwwroot
+  </text>
+  <text x="745" y="271" text-anchor="middle" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="10.5">
+    {labels.wwwrootSub}
+  </text>
+</svg>

@@ -1,0 +1,181 @@
+---
+import { siteConfig } from '../data/site';
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const cvPath = siteConfig.cvPaths[locale];
+---
+
+<section
+  id="contact"
+  class="scroll-mt-20 border-t border-border py-16 md:py-24"
+>
+  <div class="container-site">
+    <div class="card-surface p-6 sm:p-8 md:p-10">
+      <p class="section-eyebrow">{t.contact.eyebrow}</p>
+      <h2 class="section-title mt-2 max-w-2xl">{t.contact.heading}</h2>
+
+      <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-text-muted">
+        {t.contact.description}
+      </p>
+      <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-text-muted">
+        {t.contact.availabilityNote}
+      </p>
+
+      <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div class="inline-flex min-w-0 items-center justify-between gap-3 rounded-[8px] border border-border bg-bg px-4 py-2.5 sm:justify-start">
+          <span class="sr-only">{t.contact.emailLabel}:</span>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            class="truncate font-mono text-sm text-text hover:text-accent no-underline"
+          >
+            {siteConfig.email}
+          </a>
+        </div>
+
+        <button
+          type="button"
+          data-copy-email
+          data-email={siteConfig.email}
+          data-label-default={t.contact.copyEmail}
+          data-label-copied={t.contact.copiedEmail}
+          data-label-fallback={t.contact.copyFallback}
+          class="btn-primary shrink-0"
+        >
+          <span data-copy-label>{t.contact.copyEmail}</span>
+        </button>
+
+        <a href={`mailto:${siteConfig.email}`} class="btn-secondary shrink-0">
+          {t.contact.openMailClient}
+        </a>
+      </div>
+
+      <p
+        data-copy-status
+        role="status"
+        aria-live="polite"
+        class="mt-3 min-h-[1.25rem] font-mono text-xs text-status"
+      ></p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-6 font-mono text-xs text-text-muted">
+        <a
+          href={siteConfig.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 hover:text-text no-underline"
+        >
+          <span>GitHub</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">{t.a11y.externalLinkHint}</span>
+        </a>
+
+        <a
+          href={siteConfig.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 hover:text-text no-underline"
+        >
+          <span>LinkedIn</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">{t.a11y.externalLinkHint}</span>
+        </a>
+
+        {siteConfig.cvAvailable ? (
+          <a
+            href={cvPath}
+            download
+            class="inline-flex items-center gap-1 text-accent hover:opacity-85 no-underline"
+          >
+            <span>{t.contact.cvLinkLabel}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        ) : (
+          <span class="text-text-muted">{t.contact.cvUnavailableNote}</span>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyEmailFallback = (email: string): boolean => {
+    const textarea = document.createElement('textarea');
+    textarea.value = email;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+
+    document.body.removeChild(textarea);
+    return copied;
+  };
+
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
+    .forEach((button) => {
+      const labelEl =
+        button.querySelector<HTMLSpanElement>('[data-copy-label]');
+      const section = button.closest('section');
+      const statusEl =
+        section?.querySelector<HTMLParagraphElement>('[data-copy-status]');
+
+      let resetTimer: number | undefined;
+
+      button.addEventListener('click', async () => {
+        const email = button.dataset.email ?? '';
+        const defaultLabel = button.dataset.labelDefault ?? 'Copy email';
+        const copiedLabel = button.dataset.labelCopied ?? 'Copied!';
+        const fallbackMessage =
+          button.dataset.labelFallback ??
+          'Select and copy the email address manually.';
+
+        let success = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(email);
+            success = true;
+          } catch {
+            success = copyEmailFallback(email);
+          }
+        } else {
+          success = copyEmailFallback(email);
+        }
+
+        if (resetTimer) {
+          window.clearTimeout(resetTimer);
+        }
+
+        if (success) {
+          if (labelEl) {
+            labelEl.textContent = copiedLabel;
+          }
+          if (statusEl) {
+            statusEl.textContent = `${copiedLabel} (${email})`;
+          }
+          resetTimer = window.setTimeout(() => {
+            if (labelEl) {
+              labelEl.textContent = defaultLabel;
+            }
+            if (statusEl) {
+              statusEl.textContent = '';
+            }
+          }, 2600);
+        } else if (statusEl) {
+          statusEl.textContent = fallbackMessage;
+        }
+      });
+    });
+</script>

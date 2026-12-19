@@ -1,0 +1,121 @@
+---
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-light={t.a11y.switchThemeToLight}
+  data-label-dark={t.a11y.switchThemeToDark}
+  aria-label={t.a11y.switchThemeToLight}
+  title={t.a11y.switchThemeToLight}
+  aria-pressed="false"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-border bg-surface text-text-muted hover:border-text-muted hover:bg-surface-hover hover:text-text cursor-pointer"
+>
+  <svg
+    class="theme-icon theme-icon-sun h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg
+    class="theme-icon theme-icon-moon h-4 w-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+</button>
+
+<style>
+  :global([data-theme='dark']) .theme-icon-sun {
+    display: block;
+  }
+
+  :global([data-theme='dark']) .theme-icon-moon {
+    display: none;
+  }
+
+  :global([data-theme='light']) .theme-icon-sun {
+    display: none;
+  }
+
+  :global([data-theme='light']) .theme-icon-moon {
+    display: block;
+  }
+</style>
+
+<script>
+  const THEME_STORAGE_KEY = 'theme';
+
+  const getCurrentTheme = (): 'dark' | 'light' => {
+    const attr = document.documentElement.getAttribute('data-theme');
+    return attr === 'light' ? 'light' : 'dark';
+  };
+
+  const syncButtons = (theme: 'dark' | 'light'): void => {
+    const buttons =
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    buttons.forEach((button) => {
+      const label =
+        theme === 'dark'
+          ? button.dataset.labelLight ?? 'Switch to light theme'
+          : button.dataset.labelDark ?? 'Switch to dark theme';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      button.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+    });
+
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#fafafa' : '#0b0d10');
+    }
+  };
+
+  const applyTheme = (theme: 'dark' | 'light'): void => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // localStorage może być zablokowane w trybie prywatnym
+    }
+    syncButtons(theme);
+  };
+
+  syncButtons(getCurrentTheme());
+
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')
+    .forEach((button) => {
+      button.addEventListener('click', () => {
+        const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+      });
+    });
+</script>

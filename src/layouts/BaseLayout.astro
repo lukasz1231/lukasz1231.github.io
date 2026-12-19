@@ -1,72 +1,128 @@
 ---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
+
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../data/site';
+import { getHomeUrl, useTranslations, type Locale } from '../i18n/ui';
 
 interface Props {
   title: string;
   description?: string;
+  locale: Locale;
+  alternateHref?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  hideHreflang?: boolean;
 }
 
 const {
   title,
-  description = 'Backend Developer (.NET) & Linux Infrastructure Enthusiast — Łukasz Kucikowicz portfolio.'
+  description,
+  locale,
+  alternateHref,
+  ogType = 'website',
+  ogImage = siteConfig.defaultOgImage,
+  hideHreflang = false,
 } = Astro.props;
+
+const t = useTranslations(locale);
+const metaDescription = description ?? t.meta.siteDescription;
+const siteOrigin = Astro.site ?? new URL(siteConfig.siteUrl);
+
+const resolvedAlternatePath =
+  alternateHref ?? getHomeUrl(locale === 'pl' ? 'en' : 'pl');
+
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+const plPath = locale === 'pl' ? Astro.url.pathname : resolvedAlternatePath;
+const enPath = locale === 'en' ? Astro.url.pathname : resolvedAlternatePath;
+const plUrl = new URL(plPath, siteOrigin).toString();
+const enUrl = new URL(enPath, siteOrigin).toString();
+const ogImageUrl = new URL(ogImage, siteOrigin).toString();
+
+const ogLocale = locale === 'pl' ? 'pl_PL' : 'en_US';
+const ogLocaleAlternate = locale === 'pl' ? 'en_US' : 'pl_PL';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
     <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="author" content={siteConfig.name} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b0d10" id="theme-color-meta" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {!hideHreflang && (
+      <>
+        <link rel="alternate" hreflang="pl" href={plUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={plUrl} />
+      </>
+    )}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline>
+      (() => {
+        try {
+          const stored = window.localStorage.getItem('theme');
+          const systemLight =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches;
+          const theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : systemLight
+                ? 'light'
+                : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          const meta = document.getElementById('theme-color-meta');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              theme === 'light' ? '#fafafa' : '#0b0d10',
+            );
+          }
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-zinc-950 text-zinc-50 min-h-screen flex flex-col">
-    <header class="sticky top-0 z-50 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur">
-      <nav class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        <a href="/" class="font-mono text-sm font-medium text-zinc-100 hover:text-emerald-400 transition-colors">
-          lukasz.kucikowicz
-        </a>
+  <body>
+    <a href="#main-content" class="skip-link">{t.a11y.skipToContent}</a>
 
-        <div class="hidden sm:flex items-center gap-6 text-sm text-zinc-400">
-          <a href="/#projects" class="hover:text-zinc-100 transition-colors">Projects</a>
-          <a href="/#experience" class="hover:text-zinc-100 transition-colors">Experience</a>
-          <a href="/#stack" class="hover:text-zinc-100 transition-colors">Stack</a>
-          <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
-        </div>
+    <Navbar locale={locale} alternateHref={resolvedAlternatePath} />
 
-        <div class="hidden md:flex items-center gap-2 font-mono text-xs text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 rounded-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Open to Junior .NET / IT Admin</span>
-        </div>
-      </nav>
-    </header>
-
-    <main class="flex-1 max-w-5xl w-full mx-auto px-6 py-12">
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
 
-    <footer class="border-t border-zinc-800/80 py-8 mt-16">
-      <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
-        <span>© {new Date().getFullYear()} Łukasz Kucikowicz</span>
-        <div class="flex items-center gap-5">
-          <a href="https://github.com/lukasz1231" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">
-            GitHub ↗
-          </a>
-          <a href="https://www.linkedin.com/in/%C5%82ukasz-kucikowicz-458b18443/" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-300 transition-colors">
-            LinkedIn ↗
-          </a>
-          <a href="mailto:lkucikowicz@gmail.com" class="hover:text-zinc-300 transition-colors">
-            Email
-          </a>
-        </div>
-      </div>
-    </footer>
+    <Footer locale={locale} alternateHref={resolvedAlternatePath} />
   </body>
 </html>
